@@ -19,7 +19,6 @@ import "../styles/auth.css";
 const API_URL = process.env.REACT_APP_API_URL;
 
 export default function Login() {
-    const { darkMode } = useTheme();
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
