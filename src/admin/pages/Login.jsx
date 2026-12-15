@@ -206,32 +206,7 @@ export default function Login() {
             {/* Auth Card */}
             <div className="auth-card">
 
-                {/* Logo */}
-                <div className="auth-logo">
-
-                    <div className="logo-icon">
-                        <img
-                            src={logoFavicon}
-                            alt="Numio Logo"
-                        />
-                    </div>
-
-                    <div className="logo-text">
-
-                        <img
-                            src={
-                                darkMode
-                                    ? logoDarkText
-                                    : logoLightText
-                            }
-                            alt="Numio"
-                        />
-
-                        <p>
-                            Administration Portal
-                        </p>
-
-                    </div>
+               
 
                 </div>
 
