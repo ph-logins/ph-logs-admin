@@ -12,9 +12,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 
-import logoFavicon from "../assets/logo-favicon.png";
-import logoLightText from "../assets/logo-light-text.png";
-import logoDarkText from "../assets/logo-dark-text.png";
+
 
 import "../styles/auth.css";
 
@@ -205,10 +203,6 @@ export default function Login() {
 
             {/* Auth Card */}
             <div className="auth-card">
-
-               
-
-                </div>
 
                 {/* Content */}
                 <div className="auth-content">
