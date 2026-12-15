@@ -10,9 +10,6 @@ import {
 } from "react-icons/fi";
 
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../context/ThemeContext";
-
-
 
 import "../styles/auth.css";
 
