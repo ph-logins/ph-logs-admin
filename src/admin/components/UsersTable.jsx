@@ -1029,6 +1029,22 @@ const ITEMS_PER_PAGE = 10;
 
 const API_URL = process.env.REACT_APP_API_URL;
 
+// ========================================
+// ADMIN HEADERS
+// Defined outside component to avoid
+// useCallback dependency warnings.
+// ========================================
+
+const getHeaders = () => {
+    const token =
+        localStorage.getItem("adminToken") ||
+        localStorage.getItem("token");
+
+    return {
+        Authorization: `Bearer ${token}`,
+    };
+};
+
 const UsersTable = ({
     search = "",
     status = "all",
@@ -1041,44 +1057,28 @@ const UsersTable = ({
     // ========================================
 
     const [users, setUsers] = useState([]);
+
     const [currentPage, setCurrentPage] = useState(1);
+
     const [totalPages, setTotalPages] = useState(1);
+
     const [totalUsers, setTotalUsers] = useState(0);
+
     const [loading, setLoading] = useState(true);
+
     const [actionLoading, setActionLoading] = useState(null);
 
     // Edit modal state
     const [editingUser, setEditingUser] = useState(null);
+
     const [editForm, setEditForm] = useState({
         username: "",
         email: "",
     });
+
     const [savingEdit, setSavingEdit] = useState(false);
 
     const [errorMessage, setErrorMessage] = useState("");
-
-    // ========================================
-    // GET ADMIN TOKEN
-    // ========================================
-
-    const getToken = () => {
-        return (
-            localStorage.getItem("adminToken") ||
-            localStorage.getItem("token")
-        );
-    };
-
-    // ========================================
-    // AUTH HEADERS
-    // ========================================
-
-    const getHeaders = () => {
-        const token = getToken();
-
-        return {
-            Authorization: `Bearer ${token}`,
-        };
-    };
 
     // ========================================
     // FETCH USERS
@@ -1104,18 +1104,31 @@ const UsersTable = ({
 
             if (response.data.success) {
                 const fetchedUsers = response.data.users || [];
-                const pagination = response.data.pagination || {};
+
+                const pagination =
+                    response.data.pagination || {};
 
                 setUsers(fetchedUsers);
-                setTotalPages(pagination.totalPages || 1);
-                setTotalUsers(pagination.totalUsers || 0);
+
+                setTotalPages(
+                    pagination.totalPages || 1
+                );
+
+                setTotalUsers(
+                    pagination.totalUsers || 0
+                );
             }
 
         } catch (error) {
-            console.error("Failed to fetch users:", error);
+            console.error(
+                "Failed to fetch users:",
+                error
+            );
 
             setUsers([]);
+
             setTotalPages(1);
+
             setTotalUsers(0);
 
         } finally {
@@ -1134,7 +1147,11 @@ const UsersTable = ({
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [search, status, sort]);
+    }, [
+        search,
+        status,
+        sort,
+    ]);
 
     // ========================================
     // LOAD USERS
@@ -1149,7 +1166,9 @@ const UsersTable = ({
     // ========================================
 
     const formatCurrency = (amount) => {
-        return `₦${Number(amount || 0).toLocaleString("en-NG")}`;
+        return `₦${Number(
+            amount || 0
+        ).toLocaleString("en-NG")}`;
     };
 
     // ========================================
@@ -1157,19 +1176,28 @@ const UsersTable = ({
     // ========================================
 
     const formatDate = (date) => {
-        if (!date) return "-";
-
-        const parsedDate = new Date(date);
-
-        if (Number.isNaN(parsedDate.getTime())) {
+        if (!date) {
             return "-";
         }
 
-        return parsedDate.toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        });
+        const parsedDate = new Date(date);
+
+        if (
+            Number.isNaN(
+                parsedDate.getTime()
+            )
+        ) {
+            return "-";
+        }
+
+        return parsedDate.toLocaleDateString(
+            "en-GB",
+            {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+            }
+        );
     };
 
     // ========================================
@@ -1177,13 +1205,17 @@ const UsersTable = ({
     // ========================================
 
     const handleToggleBan = async (user) => {
-        const action = user.banned ? "unban" : "ban";
+        const action = user.banned
+            ? "unban"
+            : "ban";
 
         const confirmed = window.confirm(
             `Are you sure you want to ${action} ${user.username}?`
         );
 
-        if (!confirmed) return;
+        if (!confirmed) {
+            return;
+        }
 
         try {
             setActionLoading(user.id);
@@ -1198,11 +1230,15 @@ const UsersTable = ({
 
             if (response.data.success) {
                 await fetchUsers();
+
                 await onUsersChanged();
             }
 
         } catch (error) {
-            console.error("Failed to update user status:", error);
+            console.error(
+                "Failed to update user status:",
+                error
+            );
 
             alert(
                 error.response?.data?.message ||
@@ -1223,7 +1259,9 @@ const UsersTable = ({
             `Are you sure you want to delete ${user.username}? This action cannot be undone.`
         );
 
-        if (!confirmed) return;
+        if (!confirmed) {
+            return;
+        }
 
         try {
             setActionLoading(user.id);
@@ -1237,8 +1275,12 @@ const UsersTable = ({
 
             if (response.data.success) {
 
-                if (users.length === 1 && currentPage > 1) {
+                if (
+                    users.length === 1 &&
+                    currentPage > 1
+                ) {
                     setCurrentPage((prev) => prev - 1);
+
                 } else {
                     await fetchUsers();
                 }
@@ -1247,7 +1289,10 @@ const UsersTable = ({
             }
 
         } catch (error) {
-            console.error("Failed to delete user:", error);
+            console.error(
+                "Failed to delete user:",
+                error
+            );
 
             alert(
                 error.response?.data?.message ||
@@ -1279,7 +1324,9 @@ const UsersTable = ({
     // ========================================
 
     const closeEditModal = () => {
-        if (savingEdit) return;
+        if (savingEdit) {
+            return;
+        }
 
         setEditingUser(null);
 
@@ -1311,18 +1358,27 @@ const UsersTable = ({
     const handleSaveEdit = async (e) => {
         e.preventDefault();
 
-        if (!editingUser) return;
+        if (!editingUser) {
+            return;
+        }
 
         const username = editForm.username.trim();
-        const email = editForm.email.trim().toLowerCase();
+
+        const email = editForm.email
+            .trim()
+            .toLowerCase();
 
         if (!username || !email) {
-            setErrorMessage("Username and email are required.");
+            setErrorMessage(
+                "Username and email are required."
+            );
+
             return;
         }
 
         try {
             setSavingEdit(true);
+
             setErrorMessage("");
 
             const response = await axios.put(
@@ -1345,13 +1401,19 @@ const UsersTable = ({
                 });
 
                 await fetchUsers();
+
                 await onUsersChanged();
 
-                alert("User details updated successfully.");
+                alert(
+                    "User details updated successfully."
+                );
             }
 
         } catch (error) {
-            console.error("Failed to update user:", error);
+            console.error(
+                "Failed to update user:",
+                error
+            );
 
             setErrorMessage(
                 error.response?.data?.message ||
@@ -1364,86 +1426,8 @@ const UsersTable = ({
     };
 
     // ========================================
-    // LOADING STATE
-    // ========================================
-
-    if (loading) {
-        return (
-            <div className="tx-table">
-
-                <div className="tx-table-head users-head">
-                    <span>User</span>
-                    <span>Balance</span>
-                    <span>Total Deposit</span>
-                    <span>Status</span>
-                    <span>Joined</span>
-                    <span>Actions</span>
-                </div>
-
-                {Array.from({ length: 5 }).map((_, index) => (
-                    <div
-                        className="tx-row users-row users-skeleton"
-                        key={index}
-                    >
-                        <div className="tx-info">
-                            <div className="user-details">
-                                <div className="users-skeleton-item users-skeleton-title" />
-                                <div className="users-skeleton-item users-skeleton-text" />
-                            </div>
-                        </div>
-
-                        <div className="user-balance">
-                            <div className="users-skeleton-item users-skeleton-balance" />
-                        </div>
-
-                        <div className="user-deposit">
-                            <div className="users-skeleton-item users-skeleton-deposit" />
-                        </div>
-
-                        <div className="tx-status-wrapper">
-                            <div className="users-skeleton-item users-skeleton-status" />
-                        </div>
-
-                        <div className="tx-date">
-                            <div className="users-skeleton-item users-skeleton-date" />
-                        </div>
-
-                        <div className="user-actions">
-                            <div className="users-skeleton-item users-skeleton-action" />
-                            <div className="users-skeleton-item users-skeleton-action" />
-                            <div className="users-skeleton-item users-skeleton-action" />
-                        </div>
-                    </div>
-                ))}
-            </div>
-        );
-    }
-
-    // ========================================
-    // EMPTY STATE
-    // ========================================
-
-    if (!users.length) {
-        return (
-            <div className="tx-table">
-
-                <div className="users-empty">
-                    <p>No users found.</p>
-                </div>
-
-                <div className="users-pagination">
-                    <p className="pagination-text">
-                        Showing 0 of 0 users
-                    </p>
-                </div>
-
-                {editingUser && renderEditModal()}
-            </div>
-        );
-    }
-
-    // ========================================
     // EDIT MODAL
+    // Defined before conditional returns.
     // ========================================
 
     const renderEditModal = () => (
@@ -1460,7 +1444,10 @@ const UsersTable = ({
                 <div className="user-modal-header">
                     <div>
                         <h3>Edit User</h3>
-                        <p>Update this user's account details.</p>
+
+                        <p>
+                            Update this user's account details.
+                        </p>
                     </div>
 
                     <button
@@ -1530,22 +1517,23 @@ const UsersTable = ({
                             className="user-save-btn"
                             disabled={savingEdit}
                         >
-                            {savingEdit ? "Saving..." : "Save Changes"}
+                            {savingEdit
+                                ? "Saving..."
+                                : "Save Changes"}
                         </button>
 
                     </div>
-
                 </form>
             </div>
         </div>
     );
 
     // ========================================
-    // MAIN TABLE
+    // LOADING STATE
     // ========================================
 
-    return (
-        <>
+    if (loading) {
+        return (
             <div className="tx-table">
 
                 <div className="tx-table-head users-head">
@@ -1557,9 +1545,112 @@ const UsersTable = ({
                     <span>Actions</span>
                 </div>
 
+                {Array.from({ length: 5 }).map(
+                    (_, index) => (
+                        <div
+                            className="tx-row users-row users-skeleton"
+                            key={index}
+                        >
+                            <div className="tx-info">
+                                <div className="user-details">
+                                    <div className="users-skeleton-item users-skeleton-title" />
+
+                                    <div className="users-skeleton-item users-skeleton-text" />
+                                </div>
+                            </div>
+
+                            <div className="user-balance">
+                                <div className="users-skeleton-item users-skeleton-balance" />
+                            </div>
+
+                            <div className="user-deposit">
+                                <div className="users-skeleton-item users-skeleton-deposit" />
+                            </div>
+
+                            <div className="tx-status-wrapper">
+                                <div className="users-skeleton-item users-skeleton-status" />
+                            </div>
+
+                            <div className="tx-date">
+                                <div className="users-skeleton-item users-skeleton-date" />
+                            </div>
+
+                            <div className="user-actions">
+                                <div className="users-skeleton-item users-skeleton-action" />
+
+                                <div className="users-skeleton-item users-skeleton-action" />
+
+                                <div className="users-skeleton-item users-skeleton-action" />
+                            </div>
+                        </div>
+                    )
+                )}
+
+                {editingUser && renderEditModal()}
+
+            </div>
+        );
+    }
+
+    // ========================================
+    // EMPTY STATE
+    // ========================================
+
+    if (!users.length) {
+        return (
+            <div className="tx-table">
+
+                <div className="users-empty">
+                    <p>No users found.</p>
+                </div>
+
+                <div className="users-pagination">
+                    <p className="pagination-text">
+                        Showing 0 of 0 users
+                    </p>
+                </div>
+
+                {editingUser && renderEditModal()}
+
+            </div>
+        );
+    }
+
+    // ========================================
+    // MAIN TABLE
+    // ========================================
+
+    return (
+        <>
+            <div className="tx-table">
+
+                {/* TABLE HEADER */}
+
+                <div className="tx-table-head users-head">
+
+                    <span>User</span>
+
+                    <span>Balance</span>
+
+                    <span>Total Deposit</span>
+
+                    <span>Status</span>
+
+                    <span>Joined</span>
+
+                    <span>Actions</span>
+
+                </div>
+
+                {/* USERS */}
+
                 {users.map((user) => {
-                    const isBanned = user.banned === true;
-                    const isLoading = actionLoading === user.id;
+
+                    const isBanned =
+                        user.banned === true;
+
+                    const isLoading =
+                        actionLoading === user.id;
 
                     return (
                         <div
@@ -1567,8 +1658,11 @@ const UsersTable = ({
                             key={user.id}
                         >
 
+                            {/* USER */}
+
                             <div className="tx-info">
                                 <div className="user-details">
+
                                     <h4>
                                         {user.username || "Unknown User"}
                                     </h4>
@@ -1576,32 +1670,53 @@ const UsersTable = ({
                                     <p className="user-email">
                                         {user.email || "-"}
                                     </p>
+
                                 </div>
                             </div>
+
+                            {/* BALANCE */}
 
                             <div className="user-balance">
                                 {formatCurrency(user.balance)}
                             </div>
 
+                            {/* TOTAL DEPOSIT */}
+
                             <div className="user-deposit">
                                 {formatCurrency(user.totalDeposit)}
                             </div>
 
+                            {/* STATUS */}
+
                             <div className="tx-status-wrapper">
+
                                 <span
                                     className={`tx-status ${
-                                        isBanned ? "banned" : "active"
+                                        isBanned
+                                            ? "banned"
+                                            : "active"
                                     }`}
                                 >
-                                    {isBanned ? "Banned" : "Active"}
+                                    {isBanned
+                                        ? "Banned"
+                                        : "Active"}
+                                </span>
+
+                            </div>
+
+                            {/* JOINED */}
+
+                            <div className="tx-date">
+                                <span>
+                                    {formatDate(user.joined)}
                                 </span>
                             </div>
 
-                            <div className="tx-date">
-                                <span>{formatDate(user.joined)}</span>
-                            </div>
+                            {/* ACTIONS */}
 
                             <div className="user-actions">
+
+                                {/* EDIT */}
 
                                 <button
                                     type="button"
@@ -1611,8 +1726,11 @@ const UsersTable = ({
                                     onClick={() => handleEdit(user)}
                                 >
                                     <FiEdit2 />
+
                                     <span>Edit</span>
                                 </button>
+
+                                {/* BAN / UNBAN */}
 
                                 <button
                                     type="button"
@@ -1621,10 +1739,15 @@ const UsersTable = ({
                                             ? "user-unban-btn"
                                             : "user-ban-btn"
                                     }
-                                    title={isBanned ? "Unban user" : "Ban user"}
+                                    title={
+                                        isBanned
+                                            ? "Unban user"
+                                            : "Ban user"
+                                    }
                                     disabled={isLoading}
                                     onClick={() => handleToggleBan(user)}
                                 >
+
                                     {isBanned ? (
                                         <FiUserCheck />
                                     ) : (
@@ -1638,7 +1761,10 @@ const UsersTable = ({
                                             ? "Unban"
                                             : "Ban"}
                                     </span>
+
                                 </button>
+
+                                {/* DELETE */}
 
                                 <button
                                     type="button"
@@ -1648,31 +1774,39 @@ const UsersTable = ({
                                     onClick={() => handleDelete(user)}
                                 >
                                     <FiTrash2 />
+
                                     <span>Delete</span>
                                 </button>
 
                             </div>
+
                         </div>
                     );
                 })}
 
-                {/* ========================================
-                    PAGINATION
-                ======================================== */}
+                {/* PAGINATION */}
 
                 <div className="users-pagination">
 
                     <p className="pagination-text">
+
                         Showing{" "}
+
                         {(currentPage - 1) * ITEMS_PER_PAGE + 1}
+
                         {" "}to{" "}
+
                         {Math.min(
                             currentPage * ITEMS_PER_PAGE,
                             totalUsers
                         )}
+
                         {" "}of{" "}
+
                         {totalUsers}
+
                         {" "}users
+
                     </p>
 
                     <div className="tx-pages">
@@ -1690,7 +1824,10 @@ const UsersTable = ({
                             <FiChevronLeft />
                         </button>
 
-                        <button type="button" className="active">
+                        <button
+                            type="button"
+                            className="active"
+                        >
                             {currentPage}
                         </button>
 
@@ -1700,7 +1837,10 @@ const UsersTable = ({
                             disabled={currentPage >= totalPages}
                             onClick={() =>
                                 setCurrentPage((prev) =>
-                                    Math.min(prev + 1, totalPages)
+                                    Math.min(
+                                        prev + 1,
+                                        totalPages
+                                    )
                                 )
                             }
                         >
@@ -1709,9 +1849,13 @@ const UsersTable = ({
 
                     </div>
                 </div>
+
             </div>
 
+            {/* EDIT MODAL */}
+
             {editingUser && renderEditModal()}
+
         </>
     );
 };
