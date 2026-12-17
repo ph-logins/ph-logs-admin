@@ -14,6 +14,7 @@ import {
     FaUserShield,
     FaChevronDown,
     FaSignOutAlt,
+    FaUpload,
 } from "react-icons/fa";
 
 import "../styles/sidebar.css";
@@ -125,7 +126,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                     </NavLink>
                     
  <NavLink
-                        to="/orders"
+                        to="/admin-gift"
                         className={({ isActive }) =>
                             isActive
                                 ? "menu-item active"
@@ -133,7 +134,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                         }
                         onClick={closeSidebar}
                     >
-                        <FaMobileAlt />
+                        <FaUpload  />
                         Upload Gifts
                     </NavLink>
                     
