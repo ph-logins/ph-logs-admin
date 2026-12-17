@@ -682,19 +682,12 @@ const Users = () => {
                 USERS TABLE
             ======================================== */}
 
-            <UsersTable
-                search={
-                    search
-                }
-
-                status={
-                    status
-                }
-
-                sort={
-                    sort
-                }
-            />
+           <UsersTable
+    search={search}
+    status={status}
+    sort={sort}
+    onUsersChanged={fetchUserStats}
+/>
 
 
         </div>
