@@ -51,12 +51,12 @@ function App() {
 
             <Route
               path="/admin-gift"
-              element={<Orders />}
+              element={<AdminGift />}
             />  
 
             <Route
               path="/transactions"
-              element={<AdminGift />}
+              element={<Transactions />}
             />
 
             <Route
