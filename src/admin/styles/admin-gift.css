@@ -6,8 +6,8 @@
 .admin-gift-page {
   width: 100%;
   padding: 25px;
-  color: var(--text-primary, #171717);
-  background: var(--bg-primary, transparent);
+  color: var(--text, #171717);
+  background: var(--bg, transparent);
   min-height: 100vh;
 }
 
@@ -25,7 +25,7 @@
   font-size: 26px;
   font-weight: 700;
   margin: 0 0 8px;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 .admin-gift-header p {
@@ -50,8 +50,8 @@
 /* FORM CARD */
 
 .admin-gift-form-card {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e8e8e8);
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e8e8e8);
   border-radius: 14px;
   padding: 25px;
   margin-bottom: 30px;
@@ -70,7 +70,7 @@
   font-size: 17px;
   font-weight: 700;
   margin: 0 0 6px;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 .admin-gift-form-heading p,
@@ -91,16 +91,16 @@
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 10px;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 .admin-gift-upload-box {
   width: 100%;
   max-width: 350px;
   min-height: 190px;
-  border: 2px dashed var(--border-color, #dcdcdc);
+  border: 2px dashed var(--border, #dcdcdc);
   border-radius: 12px;
-  background: var(--input-bg, #fafafa);
+  background: var(--card-secondary, #fafafa);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -119,7 +119,7 @@
 
 .admin-gift-upload-box strong {
   font-size: 14px;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 .admin-gift-upload-box span {
@@ -131,7 +131,7 @@
   width: 100%;
   height: 190px;
   object-fit: contain;
-  background: var(--input-bg, #fafafa);
+  background: var(--card-secondary, #fafafa);
 }
 
 .admin-gift-remove-image {
@@ -162,7 +162,7 @@
 .admin-gift-field label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 .admin-gift-field input,
@@ -170,11 +170,11 @@
   width: 100%;
   height: 46px;
   padding: 0 13px;
-  border: 1px solid var(--border-color, #dedede);
+  border: 1px solid var(--border, #dedede);
   border-radius: 8px;
   outline: none;
-  background: var(--input-bg, #ffffff);
-  color: var(--text-primary, #171717);
+  background: var(--card-secondary, #ffffff);
+  color: var(--text, #171717);
   font-size: 13px;
   transition: 0.2s ease;
 }
@@ -226,9 +226,9 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid var(--border-color, #ddd);
+  border: 1px solid var(--border, #ddd);
   background: transparent;
-  color: var(--text-primary, #333);
+  color: var(--text, #333);
   padding: 9px 13px;
   border-radius: 7px;
   font-size: 12px;
@@ -249,8 +249,8 @@
 /* PRODUCTS SECTION */
 
 .admin-gift-products {
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--border-color, #e8e8e8);
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e8e8e8);
   border-radius: 14px;
   padding: 25px;
 }
@@ -264,9 +264,9 @@
 }
 
 .admin-gift-refresh {
-  border: 1px solid var(--border-color, #ddd);
-  background: var(--input-bg, #fff);
-  color: var(--text-primary, #333);
+  border: 1px solid var(--border, #ddd);
+  background: var(--card-secondary, #fff);
+  color: var(--text, #333);
   padding: 9px 15px;
   border-radius: 7px;
   font-size: 12px;
@@ -298,15 +298,15 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary, #888);
-  background: var(--input-bg, #f8f8f8);
-  border-bottom: 1px solid var(--border-color, #e8e8e8);
+  background: var(--card-secondary, #f8f8f8);
+  border-bottom: 1px solid var(--border, #e8e8e8);
 }
 
 .admin-gift-table td {
   padding: 15px 13px;
   font-size: 13px;
-  color: var(--text-primary, #333);
-  border-bottom: 1px solid var(--border-color, #eeeeee);
+  color: var(--text, #333);
+  border-bottom: 1px solid var(--border, #eeeeee);
 }
 
 .admin-gift-table tbody tr:last-child td {
@@ -330,18 +330,18 @@
   height: 45px;
   object-fit: cover;
   border-radius: 7px;
-  background: var(--input-bg, #eee);
+  background: var(--card-secondary, #eee);
 }
 
 .admin-gift-product-info strong {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 .admin-gift-table-price {
   font-weight: 700;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
 }
 
 /* STATUS */
@@ -379,8 +379,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border-color, #e5e5e5);
-  background: var(--input-bg, #ffffff);
+  border: 1px solid var(--border, #e5e5e5);
+  background: var(--card-secondary, #ffffff);
   color: #0052ff;
   border-radius: 7px;
   cursor: pointer;
@@ -417,7 +417,7 @@
 
 .admin-gift-empty h3 {
   font-size: 15px;
-  color: var(--text-primary, #171717);
+  color: var(--text, #171717);
   margin: 5px 0 0;
 }
 
