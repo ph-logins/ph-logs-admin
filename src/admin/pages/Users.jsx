@@ -60,6 +60,7 @@ const Users = () => {
     const [statsLoading, setStatsLoading] =
         useState(true);
 
+    const [editingUser, setEditingUser] = useState(null);
 
     /*
     ========================================
