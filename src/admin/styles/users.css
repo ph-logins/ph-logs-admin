@@ -2759,6 +2759,45 @@ body.light-theme
     margin: 0 0 15px;
 }
 
+
+.user-balance-input {
+    display: flex;
+    align-items: center;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.user-balance-input > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    color: #0052ff;
+    background: rgba(0, 82, 255, 0.06);
+    height: 44px;
+}
+
+.user-balance-input input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 12px;
+    background: transparent;
+    color: inherit;
+}
+
+.user-balance-input:focus-within {
+    border-color: #0052ff;
+}
+
+.user-edit-field small {
+    font-size: 11px;
+    color: #888;
+}
+
+
 .user-modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -2791,7 +2830,6 @@ body.light-theme
     opacity: 0.6;
     cursor: not-allowed;
 }
-
 
 /* =========================================================
    SMALL MOBILE
