@@ -10,7 +10,7 @@ import {
   FiGift,
 } from "react-icons/fi";
 
-import "../../styles/admin-gift.css";
+import "../styles/admin-gift.css";
 
 const API_URL = process.env.REACT_APP_API_URL;
 
