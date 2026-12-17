@@ -1,3 +1,1012 @@
+// import React, {
+//     useCallback,
+//     useEffect,
+//     useState,
+// } from "react";
+
+// import axios from "axios";
+
+// import {
+//     FiEdit2,
+//     FiTrash2,
+//     FiUserX,
+//     FiUserCheck,
+//     FiChevronLeft,
+//     FiChevronRight,
+// } from "react-icons/fi";
+
+// const ITEMS_PER_PAGE = 10;
+
+// const API_URL =
+//     process.env.REACT_APP_API_URL;
+
+// const UsersTable = ({
+//     search = "",
+//     status = "all",
+//     sort = "newest",
+// }) => {
+
+//     /*
+//     ========================================
+//     STATE
+//     ========================================
+//     */
+
+//     const [users, setUsers] = useState([]);
+
+//     const [currentPage, setCurrentPage] =
+//         useState(1);
+
+//     const [totalPages, setTotalPages] =
+//         useState(1);
+
+//     const [totalUsers, setTotalUsers] =
+//         useState(0);
+
+//     const [loading, setLoading] =
+//         useState(true);
+
+//     const [actionLoading, setActionLoading] =
+//         useState(null);
+
+
+//     /*
+//     ========================================
+//     GET ADMIN TOKEN
+//     ========================================
+//     */
+
+//     const getToken = () => {
+//         return (
+//             localStorage.getItem(
+//                 "adminToken"
+//             ) ||
+//             localStorage.getItem(
+//                 "token"
+//             )
+//         );
+//     };
+
+
+//     /*
+//     ========================================
+//     FETCH USERS
+//     ========================================
+//     */
+
+//     const fetchUsers = useCallback(
+//         async () => {
+
+//             try {
+
+//                 setLoading(true);
+
+//                 const token =
+//                     getToken();
+
+//                 const response =
+//                     await axios.get(
+//                         `${API_URL}/api/admin/users`,
+//                         {
+//                             params: {
+//                                 search,
+//                                 status,
+//                                 sort,
+//                                 page:
+//                                     currentPage,
+//                                 limit:
+//                                     ITEMS_PER_PAGE,
+//                             },
+
+//                             headers: {
+//                                 Authorization:
+//                                     `Bearer ${token}`,
+//                             },
+//                         }
+//                     );
+
+//                 if (
+//                     response.data.success
+//                 ) {
+
+//                     const fetchedUsers =
+//                         response.data.users ||
+//                         [];
+
+//                     const pagination =
+//                         response.data
+//                             .pagination || {};
+
+//                     setUsers(
+//                         fetchedUsers
+//                     );
+
+//                     setTotalPages(
+//                         pagination.totalPages ||
+//                         1
+//                     );
+
+//                     setTotalUsers(
+//                         pagination.totalUsers ||
+//                         0
+//                     );
+//                 }
+
+//             } catch (error) {
+
+//                 console.error(
+//                     "Failed to fetch users:",
+//                     error
+//                 );
+
+//                 setUsers([]);
+
+//                 setTotalPages(1);
+
+//                 setTotalUsers(0);
+
+//             } finally {
+
+//                 setLoading(false);
+
+//             }
+
+//         },
+//         [
+//             search,
+//             status,
+//             sort,
+//             currentPage,
+//         ]
+//     );
+
+
+//     /*
+//     ========================================
+//     RESET PAGE WHEN FILTER CHANGES
+//     ========================================
+//     */
+
+//     useEffect(() => {
+
+//         setCurrentPage(1);
+
+//     }, [
+//         search,
+//         status,
+//         sort,
+//     ]);
+
+
+//     /*
+//     ========================================
+//     LOAD USERS
+//     ========================================
+//     */
+
+//     useEffect(() => {
+
+//         fetchUsers();
+
+//     }, [
+//         fetchUsers,
+//     ]);
+
+
+//     /*
+//     ========================================
+//     FORMAT CURRENCY
+//     ========================================
+//     */
+
+//     const formatCurrency = (
+//         amount
+//     ) => {
+
+//         return `₦${Number(
+//             amount || 0
+//         ).toLocaleString(
+//             "en-NG"
+//         )}`;
+
+//     };
+
+
+//     /*
+//     ========================================
+//     FORMAT DATE
+//     ========================================
+//     */
+
+//     const formatDate = (
+//         date
+//     ) => {
+
+//         if (!date) {
+//             return "-";
+//         }
+
+//         const parsedDate =
+//             new Date(date);
+
+//         if (
+//             Number.isNaN(
+//                 parsedDate.getTime()
+//             )
+//         ) {
+//             return "-";
+//         }
+
+//         return parsedDate.toLocaleDateString(
+//             "en-GB",
+//             {
+//                 day: "numeric",
+//                 month: "short",
+//                 year: "numeric",
+//             }
+//         );
+
+//     };
+
+
+//     /*
+//     ========================================
+//     BAN / UNBAN USER
+//     ========================================
+//     */
+
+//     const handleToggleBan =
+//         async (user) => {
+
+//             try {
+
+//                 setActionLoading(
+//                     user.id
+//                 );
+
+//                 const token =
+//                     getToken();
+
+//                 const response =
+//                     await axios.patch(
+//                         `${API_URL}/api/admin/users/${user.id}/toggle-ban`,
+//                         {},
+//                         {
+//                             headers: {
+//                                 Authorization:
+//                                     `Bearer ${token}`,
+//                             },
+//                         }
+//                     );
+
+//                 if (
+//                     response.data.success
+//                 ) {
+
+//                     /*
+//                     Refresh the current
+//                     page after changing
+//                     the user's status.
+//                     */
+
+//                     await fetchUsers();
+
+//                 }
+
+//             } catch (error) {
+
+//                 console.error(
+//                     "Failed to update user status:",
+//                     error
+//                 );
+
+//                 alert(
+//                     error.response?.data
+//                         ?.message ||
+//                     "Failed to update user status"
+//                 );
+
+//             } finally {
+
+//                 setActionLoading(
+//                     null
+//                 );
+
+//             }
+
+//         };
+
+
+//     /*
+//     ========================================
+//     DELETE USER
+//     ========================================
+//     */
+
+//     const handleDelete =
+//         async (user) => {
+
+//             const confirmed =
+//                 window.confirm(
+//                     `Are you sure you want to delete ${user.username}? This action cannot be undone.`
+//                 );
+
+//             if (!confirmed) {
+//                 return;
+//             }
+
+//             try {
+
+//                 setActionLoading(
+//                     user.id
+//                 );
+
+//                 const token =
+//                     getToken();
+
+//                 const response =
+//                     await axios.delete(
+//                         `${API_URL}/api/admin/users/${user.id}`,
+//                         {
+//                             headers: {
+//                                 Authorization:
+//                                     `Bearer ${token}`,
+//                             },
+//                         }
+//                     );
+
+//                 if (
+//                     response.data.success
+//                 ) {
+
+//                     /*
+//                     If this was the last
+//                     user on the current
+//                     page, move to the
+//                     previous page.
+//                     */
+
+//                     if (
+//                         users.length === 1 &&
+//                         currentPage > 1
+//                     ) {
+
+//                         setCurrentPage(
+//                             (prev) =>
+//                                 prev - 1
+//                         );
+
+//                     } else {
+
+//                         await fetchUsers();
+
+//                     }
+
+//                 }
+
+//             } catch (error) {
+
+//                 console.error(
+//                     "Failed to delete user:",
+//                     error
+//                 );
+
+//                 alert(
+//                     error.response?.data
+//                         ?.message ||
+//                     "Failed to delete user"
+//                 );
+
+//             } finally {
+
+//                 setActionLoading(
+//                     null
+//                 );
+
+//             }
+
+//         };
+
+
+//     /*
+//     ========================================
+//     EDIT USER
+//     ========================================
+//     */
+
+//     const handleEdit = (
+//         user
+//     ) => {
+
+//         console.log(
+//             "Edit user:",
+//             user
+//         );
+
+//         /*
+//         Edit functionality can
+//         be connected when the
+//         backend update-user
+//         endpoint is available.
+//         */
+
+//     };
+
+
+//     /*
+//     ========================================
+//     LOADING STATE
+//     ========================================
+//     */
+
+//    /*
+// ========================================
+// LOADING STATE
+// ========================================
+// */
+
+// if (loading) {
+
+//     return (
+
+//         <div className="tx-table">
+
+//             {/* =========================
+//                 TABLE HEADER
+//             ========================= */}
+
+//             <div className="tx-table-head users-head">
+
+//                 <span>
+//                     User
+//                 </span>
+
+//                 <span>
+//                     Balance
+//                 </span>
+
+//                 <span>
+//                     Total Deposit
+//                 </span>
+
+//                 <span>
+//                     Status
+//                 </span>
+
+//                 <span>
+//                     Joined
+//                 </span>
+
+//                 <span>
+//                     Actions
+//                 </span>
+
+//             </div>
+
+
+//             {/* =========================
+//                 SKELETON LOADING
+//             ========================= */}
+
+//             {Array.from({ length: 5 }).map(
+//                 (_, index) => (
+
+//                     <div
+//                         className="tx-row users-row users-skeleton"
+//                         key={index}
+//                     >
+
+//                         {/* =====================
+//                             USER
+//                         ===================== */}
+
+//                         <div className="tx-info">
+
+//                             <div className="user-details">
+
+//                                 <div className="users-skeleton-item users-skeleton-title" />
+
+//                                 <div className="users-skeleton-item users-skeleton-text" />
+
+//                             </div>
+
+//                         </div>
+
+
+//                         {/* =====================
+//                             BALANCE
+//                         ===================== */}
+
+//                         <div className="user-balance">
+
+//                             <div className="users-skeleton-item users-skeleton-balance" />
+
+//                         </div>
+
+
+//                         {/* =====================
+//                             TOTAL DEPOSIT
+//                         ===================== */}
+
+//                         <div className="user-deposit">
+
+//                             <div className="users-skeleton-item users-skeleton-deposit" />
+
+//                         </div>
+
+
+//                         {/* =====================
+//                             STATUS
+//                         ===================== */}
+
+//                         <div className="tx-status-wrapper">
+
+//                             <div className="users-skeleton-item users-skeleton-status" />
+
+//                         </div>
+
+
+//                         {/* =====================
+//                             JOINED
+//                         ===================== */}
+
+//                         <div className="tx-date">
+
+//                             <div className="users-skeleton-item users-skeleton-date" />
+
+//                         </div>
+
+
+//                         {/* =====================
+//                             ACTIONS
+//                         ===================== */}
+
+//                         <div className="user-actions">
+
+//                             <div className="users-skeleton-item users-skeleton-action" />
+
+//                             <div className="users-skeleton-item users-skeleton-action" />
+
+//                             <div className="users-skeleton-item users-skeleton-action" />
+
+//                         </div>
+
+//                     </div>
+
+//                 )
+//             )}
+
+//         </div>
+
+//     );
+
+// }
+
+//     /*
+//     ========================================
+//     EMPTY STATE
+//     ========================================
+//     */
+
+//     if (!users.length) {
+
+//         return (
+//             <div className="tx-table">
+
+//                 <div className="users-empty">
+
+//                     <p>
+//                         No users found.
+//                     </p>
+
+//                 </div>
+
+
+//                 <div className="users-pagination">
+
+//                     <p className="pagination-text">
+//                         Showing 0 of 0 users
+//                     </p>
+
+//                 </div>
+
+//             </div>
+//         );
+
+//     }
+
+
+//     /*
+//     ========================================
+//     MAIN TABLE
+//     ========================================
+//     */
+
+//     return (
+
+//         <div className="tx-table">
+
+//             {/* =========================
+//                 TABLE HEADER
+//             ========================= */}
+
+//             <div className="tx-table-head users-head">
+
+//                 <span>
+//                     User
+//                 </span>
+
+//                 <span>
+//                     Balance
+//                 </span>
+
+//                 <span>
+//                     Total Deposit
+//                 </span>
+
+//                 <span>
+//                     Status
+//                 </span>
+
+//                 <span>
+//                     Joined
+//                 </span>
+
+//                 <span>
+//                     Actions
+//                 </span>
+
+//             </div>
+
+
+//             {/* =========================
+//                 USERS
+//             ========================= */}
+
+//             {users.map(
+//                 (user) => {
+
+//                     const isBanned =
+//                         user.banned === true;
+
+//                     const isLoading =
+//                         actionLoading ===
+//                         user.id;
+
+//                     return (
+
+//                         <div
+//                             className="tx-row users-row"
+//                             key={user.id}
+//                         >
+
+//                             {/* =====================
+//                                 USER
+//                             ===================== */}
+
+//                             <div className="tx-info">
+
+//                                 <div className="user-details">
+
+//                                     <h4>
+//                                         {
+//                                             user.username ||
+//                                             "Unknown User"
+//                                         }
+//                                     </h4>
+
+//                                     <p className="user-email">
+//                                         {
+//                                             user.email ||
+//                                             "-"
+//                                         }
+//                                     </p>
+
+//                                 </div>
+
+//                             </div>
+
+
+//                             {/* =====================
+//                                 BALANCE
+//                             ===================== */}
+
+//                             <div className="user-balance">
+
+//                                 {
+//                                     formatCurrency(
+//                                         user.balance
+//                                     )
+//                                 }
+
+//                             </div>
+
+
+//                             {/* =====================
+//                                 TOTAL DEPOSIT
+//                             ===================== */}
+
+//                             <div className="user-deposit">
+
+//                                 {
+//                                     formatCurrency(
+//                                         user.totalDeposit
+//                                     )
+//                                 }
+
+//                             </div>
+
+
+//                             {/* =====================
+//                                 STATUS
+//                             ===================== */}
+
+//                             <div className="tx-status-wrapper">
+
+//                                 <span
+//                                     className={`tx-status ${
+//                                         isBanned
+//                                             ? "banned"
+//                                             : "active"
+//                                     }`}
+//                                 >
+
+//                                     {
+//                                         isBanned
+//                                             ? "Banned"
+//                                             : "Active"
+//                                     }
+
+//                                 </span>
+
+//                             </div>
+
+
+//                             {/* =====================
+//                                 JOINED
+//                             ===================== */}
+
+//                             <div className="tx-date">
+
+//                                 <span>
+//                                     {
+//                                         formatDate(
+//                                             user.joined
+//                                         )
+//                                     }
+//                                 </span>
+
+//                             </div>
+
+
+//                             {/* =====================
+//                                 ACTIONS
+//                             ===================== */}
+
+//                             <div className="user-actions">
+
+//                                 {/* EDIT */}
+
+//                                 <button
+//                                     type="button"
+//                                     className="user-edit-btn"
+//                                     title="Edit user"
+//                                     disabled={
+//                                         isLoading
+//                                     }
+//                                     onClick={() =>
+//                                         handleEdit(
+//                                             user
+//                                         )
+//                                     }
+//                                 >
+
+//                                     <FiEdit2 />
+
+//                                     <span>
+//                                         Edit
+//                                     </span>
+
+//                                 </button>
+
+
+//                                 {/* BAN / UNBAN */}
+
+//                                 <button
+//                                     type="button"
+//                                     className={
+//                                         isBanned
+//                                             ? "user-unban-btn"
+//                                             : "user-ban-btn"
+//                                     }
+//                                     title={
+//                                         isBanned
+//                                             ? "Unban user"
+//                                             : "Ban user"
+//                                     }
+//                                     disabled={
+//                                         isLoading
+//                                     }
+//                                     onClick={() =>
+//                                         handleToggleBan(
+//                                             user
+//                                         )
+//                                     }
+//                                 >
+
+//                                     {
+//                                         isBanned ? (
+//                                             <FiUserCheck />
+//                                         ) : (
+//                                             <FiUserX />
+//                                         )
+//                                     }
+
+//                                     <span>
+
+//                                         {
+//                                             isLoading
+//                                                 ? "..."
+//                                                 : isBanned
+//                                                 ? "Unban"
+//                                                 : "Ban"
+//                                         }
+
+//                                     </span>
+
+//                                 </button>
+
+
+//                                 {/* DELETE */}
+
+//                                 <button
+//                                     type="button"
+//                                     className="user-delete-btn"
+//                                     title="Delete user"
+//                                     disabled={
+//                                         isLoading
+//                                     }
+//                                     onClick={() =>
+//                                         handleDelete(
+//                                             user
+//                                         )
+//                                     }
+//                                 >
+
+//                                     <FiTrash2 />
+
+//                                     <span>
+//                                         Delete
+//                                     </span>
+
+//                                 </button>
+
+//                             </div>
+
+//                         </div>
+
+//                     );
+
+//                 }
+//             )}
+
+
+//             {/* =========================
+//                 PAGINATION
+//             ========================= */}
+
+//             <div className="users-pagination">
+
+//                 <p className="pagination-text">
+
+//                     Showing{" "}
+
+//                     {
+//                         totalUsers === 0
+//                             ? 0
+//                             : (
+//                                 (
+//                                     currentPage -
+//                                     1
+//                                 ) *
+//                                 ITEMS_PER_PAGE
+//                             ) + 1
+//                     }
+
+//                     {" "}to{" "}
+
+//                     {
+//                         Math.min(
+//                             currentPage *
+//                                 ITEMS_PER_PAGE,
+//                             totalUsers
+//                         )
+//                     }
+
+//                     {" "}of{" "}
+
+//                     {totalUsers}
+
+//                     {" "}users
+
+//                 </p>
+
+
+//                 <div className="tx-pages">
+
+//                     {/* PREVIOUS */}
+
+//                     <button
+//                         type="button"
+//                         className="prev-btn"
+//                         disabled={
+//                             currentPage <=
+//                             1
+//                         }
+//                         onClick={() =>
+//                             setCurrentPage(
+//                                 (prev) =>
+//                                     Math.max(
+//                                         prev - 1,
+//                                         1
+//                                     )
+//                             )
+//                         }
+//                     >
+
+//                         <FiChevronLeft />
+
+//                     </button>
+
+
+//                     {/* CURRENT PAGE */}
+
+//                     <button
+//                         type="button"
+//                         className="active"
+//                     >
+//                         {currentPage}
+//                     </button>
+
+
+//                     {/* NEXT */}
+
+//                     <button
+//                         type="button"
+//                         className="next-btn"
+//                         disabled={
+//                             currentPage >=
+//                             totalPages
+//                         }
+//                         onClick={() =>
+//                             setCurrentPage(
+//                                 (prev) =>
+//                                     Math.min(
+//                                         prev + 1,
+//                                         totalPages
+//                                     )
+//                             )
+//                         }
+//                     >
+
+//                         <FiChevronRight />
+
+//                     </button>
+
+//                 </div>
+
+//             </div>
+
+//         </div>
+
+//     );
+
+// };
+
+// export default UsersTable;
+
+
+
 import React, {
     useCallback,
     useEffect,
@@ -13,804 +1022,597 @@ import {
     FiUserCheck,
     FiChevronLeft,
     FiChevronRight,
+    FiX,
 } from "react-icons/fi";
 
 const ITEMS_PER_PAGE = 10;
 
-const API_URL =
-    process.env.REACT_APP_API_URL;
+const API_URL = process.env.REACT_APP_API_URL;
 
 const UsersTable = ({
     search = "",
     status = "all",
     sort = "newest",
+    onUsersChanged = () => {},
 }) => {
 
-    /*
-    ========================================
-    STATE
-    ========================================
-    */
+    // ========================================
+    // STATE
+    // ========================================
 
     const [users, setUsers] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalUsers, setTotalUsers] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [actionLoading, setActionLoading] = useState(null);
 
-    const [currentPage, setCurrentPage] =
-        useState(1);
+    // Edit modal state
+    const [editingUser, setEditingUser] = useState(null);
+    const [editForm, setEditForm] = useState({
+        username: "",
+        email: "",
+    });
+    const [savingEdit, setSavingEdit] = useState(false);
 
-    const [totalPages, setTotalPages] =
-        useState(1);
+    const [errorMessage, setErrorMessage] = useState("");
 
-    const [totalUsers, setTotalUsers] =
-        useState(0);
-
-    const [loading, setLoading] =
-        useState(true);
-
-    const [actionLoading, setActionLoading] =
-        useState(null);
-
-
-    /*
-    ========================================
-    GET ADMIN TOKEN
-    ========================================
-    */
+    // ========================================
+    // GET ADMIN TOKEN
+    // ========================================
 
     const getToken = () => {
         return (
-            localStorage.getItem(
-                "adminToken"
-            ) ||
-            localStorage.getItem(
-                "token"
-            )
+            localStorage.getItem("adminToken") ||
+            localStorage.getItem("token")
         );
     };
 
+    // ========================================
+    // AUTH HEADERS
+    // ========================================
 
-    /*
-    ========================================
-    FETCH USERS
-    ========================================
-    */
+    const getHeaders = () => {
+        const token = getToken();
 
-    const fetchUsers = useCallback(
-        async () => {
+        return {
+            Authorization: `Bearer ${token}`,
+        };
+    };
 
-            try {
+    // ========================================
+    // FETCH USERS
+    // ========================================
 
-                setLoading(true);
+    const fetchUsers = useCallback(async () => {
+        try {
+            setLoading(true);
 
-                const token =
-                    getToken();
-
-                const response =
-                    await axios.get(
-                        `${API_URL}/api/admin/users`,
-                        {
-                            params: {
-                                search,
-                                status,
-                                sort,
-                                page:
-                                    currentPage,
-                                limit:
-                                    ITEMS_PER_PAGE,
-                            },
-
-                            headers: {
-                                Authorization:
-                                    `Bearer ${token}`,
-                            },
-                        }
-                    );
-
-                if (
-                    response.data.success
-                ) {
-
-                    const fetchedUsers =
-                        response.data.users ||
-                        [];
-
-                    const pagination =
-                        response.data
-                            .pagination || {};
-
-                    setUsers(
-                        fetchedUsers
-                    );
-
-                    setTotalPages(
-                        pagination.totalPages ||
-                        1
-                    );
-
-                    setTotalUsers(
-                        pagination.totalUsers ||
-                        0
-                    );
+            const response = await axios.get(
+                `${API_URL}/api/admin/users`,
+                {
+                    params: {
+                        search,
+                        status,
+                        sort,
+                        page: currentPage,
+                        limit: ITEMS_PER_PAGE,
+                    },
+                    headers: getHeaders(),
                 }
+            );
 
-            } catch (error) {
+            if (response.data.success) {
+                const fetchedUsers = response.data.users || [];
+                const pagination = response.data.pagination || {};
 
-                console.error(
-                    "Failed to fetch users:",
-                    error
-                );
-
-                setUsers([]);
-
-                setTotalPages(1);
-
-                setTotalUsers(0);
-
-            } finally {
-
-                setLoading(false);
-
+                setUsers(fetchedUsers);
+                setTotalPages(pagination.totalPages || 1);
+                setTotalUsers(pagination.totalUsers || 0);
             }
 
-        },
-        [
-            search,
-            status,
-            sort,
-            currentPage,
-        ]
-    );
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
 
+            setUsers([]);
+            setTotalPages(1);
+            setTotalUsers(0);
 
-    /*
-    ========================================
-    RESET PAGE WHEN FILTER CHANGES
-    ========================================
-    */
-
-    useEffect(() => {
-
-        setCurrentPage(1);
-
+        } finally {
+            setLoading(false);
+        }
     }, [
         search,
         status,
         sort,
+        currentPage,
     ]);
 
-
-    /*
-    ========================================
-    LOAD USERS
-    ========================================
-    */
+    // ========================================
+    // RESET PAGE WHEN FILTER CHANGES
+    // ========================================
 
     useEffect(() => {
+        setCurrentPage(1);
+    }, [search, status, sort]);
 
+    // ========================================
+    // LOAD USERS
+    // ========================================
+
+    useEffect(() => {
         fetchUsers();
+    }, [fetchUsers]);
 
-    }, [
-        fetchUsers,
-    ]);
+    // ========================================
+    // FORMAT CURRENCY
+    // ========================================
 
-
-    /*
-    ========================================
-    FORMAT CURRENCY
-    ========================================
-    */
-
-    const formatCurrency = (
-        amount
-    ) => {
-
-        return `₦${Number(
-            amount || 0
-        ).toLocaleString(
-            "en-NG"
-        )}`;
-
+    const formatCurrency = (amount) => {
+        return `₦${Number(amount || 0).toLocaleString("en-NG")}`;
     };
 
+    // ========================================
+    // FORMAT DATE
+    // ========================================
 
-    /*
-    ========================================
-    FORMAT DATE
-    ========================================
-    */
+    const formatDate = (date) => {
+        if (!date) return "-";
 
-    const formatDate = (
-        date
-    ) => {
+        const parsedDate = new Date(date);
 
-        if (!date) {
+        if (Number.isNaN(parsedDate.getTime())) {
             return "-";
         }
 
-        const parsedDate =
-            new Date(date);
+        return parsedDate.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+        });
+    };
 
-        if (
-            Number.isNaN(
-                parsedDate.getTime()
-            )
-        ) {
-            return "-";
-        }
+    // ========================================
+    // BAN / UNBAN USER
+    // ========================================
 
-        return parsedDate.toLocaleDateString(
-            "en-GB",
-            {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-            }
+    const handleToggleBan = async (user) => {
+        const action = user.banned ? "unban" : "ban";
+
+        const confirmed = window.confirm(
+            `Are you sure you want to ${action} ${user.username}?`
         );
 
+        if (!confirmed) return;
+
+        try {
+            setActionLoading(user.id);
+
+            const response = await axios.patch(
+                `${API_URL}/api/admin/users/${user.id}/toggle-ban`,
+                {},
+                {
+                    headers: getHeaders(),
+                }
+            );
+
+            if (response.data.success) {
+                await fetchUsers();
+                await onUsersChanged();
+            }
+
+        } catch (error) {
+            console.error("Failed to update user status:", error);
+
+            alert(
+                error.response?.data?.message ||
+                "Failed to update user status."
+            );
+
+        } finally {
+            setActionLoading(null);
+        }
     };
 
+    // ========================================
+    // DELETE USER
+    // ========================================
 
-    /*
-    ========================================
-    BAN / UNBAN USER
-    ========================================
-    */
+    const handleDelete = async (user) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete ${user.username}? This action cannot be undone.`
+        );
 
-    const handleToggleBan =
-        async (user) => {
+        if (!confirmed) return;
 
-            try {
+        try {
+            setActionLoading(user.id);
 
-                setActionLoading(
-                    user.id
-                );
+            const response = await axios.delete(
+                `${API_URL}/api/admin/users/${user.id}`,
+                {
+                    headers: getHeaders(),
+                }
+            );
 
-                const token =
-                    getToken();
+            if (response.data.success) {
 
-                const response =
-                    await axios.patch(
-                        `${API_URL}/api/admin/users/${user.id}/toggle-ban`,
-                        {},
-                        {
-                            headers: {
-                                Authorization:
-                                    `Bearer ${token}`,
-                            },
-                        }
-                    );
-
-                if (
-                    response.data.success
-                ) {
-
-                    /*
-                    Refresh the current
-                    page after changing
-                    the user's status.
-                    */
-
+                if (users.length === 1 && currentPage > 1) {
+                    setCurrentPage((prev) => prev - 1);
+                } else {
                     await fetchUsers();
-
                 }
 
-            } catch (error) {
-
-                console.error(
-                    "Failed to update user status:",
-                    error
-                );
-
-                alert(
-                    error.response?.data
-                        ?.message ||
-                    "Failed to update user status"
-                );
-
-            } finally {
-
-                setActionLoading(
-                    null
-                );
-
+                await onUsersChanged();
             }
 
-        };
+        } catch (error) {
+            console.error("Failed to delete user:", error);
 
+            alert(
+                error.response?.data?.message ||
+                "Failed to delete user."
+            );
 
-    /*
-    ========================================
-    DELETE USER
-    ========================================
-    */
-
-    const handleDelete =
-        async (user) => {
-
-            const confirmed =
-                window.confirm(
-                    `Are you sure you want to delete ${user.username}? This action cannot be undone.`
-                );
-
-            if (!confirmed) {
-                return;
-            }
-
-            try {
-
-                setActionLoading(
-                    user.id
-                );
-
-                const token =
-                    getToken();
-
-                const response =
-                    await axios.delete(
-                        `${API_URL}/api/admin/users/${user.id}`,
-                        {
-                            headers: {
-                                Authorization:
-                                    `Bearer ${token}`,
-                            },
-                        }
-                    );
-
-                if (
-                    response.data.success
-                ) {
-
-                    /*
-                    If this was the last
-                    user on the current
-                    page, move to the
-                    previous page.
-                    */
-
-                    if (
-                        users.length === 1 &&
-                        currentPage > 1
-                    ) {
-
-                        setCurrentPage(
-                            (prev) =>
-                                prev - 1
-                        );
-
-                    } else {
-
-                        await fetchUsers();
-
-                    }
-
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Failed to delete user:",
-                    error
-                );
-
-                alert(
-                    error.response?.data
-                        ?.message ||
-                    "Failed to delete user"
-                );
-
-            } finally {
-
-                setActionLoading(
-                    null
-                );
-
-            }
-
-        };
-
-
-    /*
-    ========================================
-    EDIT USER
-    ========================================
-    */
-
-    const handleEdit = (
-        user
-    ) => {
-
-        console.log(
-            "Edit user:",
-            user
-        );
-
-        /*
-        Edit functionality can
-        be connected when the
-        backend update-user
-        endpoint is available.
-        */
-
+        } finally {
+            setActionLoading(null);
+        }
     };
 
+    // ========================================
+    // OPEN EDIT MODAL
+    // ========================================
 
-    /*
-    ========================================
-    LOADING STATE
-    ========================================
-    */
+    const handleEdit = (user) => {
+        setEditingUser(user);
 
-   /*
-========================================
-LOADING STATE
-========================================
-*/
+        setEditForm({
+            username: user.username || "",
+            email: user.email || "",
+        });
 
-if (loading) {
+        setErrorMessage("");
+    };
 
-    return (
+    // ========================================
+    // CLOSE EDIT MODAL
+    // ========================================
 
-        <div className="tx-table">
+    const closeEditModal = () => {
+        if (savingEdit) return;
 
-            {/* =========================
-                TABLE HEADER
-            ========================= */}
+        setEditingUser(null);
 
-            <div className="tx-table-head users-head">
+        setEditForm({
+            username: "",
+            email: "",
+        });
 
-                <span>
-                    User
-                </span>
+        setErrorMessage("");
+    };
 
-                <span>
-                    Balance
-                </span>
+    // ========================================
+    // HANDLE EDIT INPUTS
+    // ========================================
 
-                <span>
-                    Total Deposit
-                </span>
+    const handleEditChange = (e) => {
+        const { name, value } = e.target;
 
-                <span>
-                    Status
-                </span>
+        setEditForm((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
 
-                <span>
-                    Joined
-                </span>
+    // ========================================
+    // SAVE EDITED USER
+    // ========================================
 
-                <span>
-                    Actions
-                </span>
+    const handleSaveEdit = async (e) => {
+        e.preventDefault();
 
-            </div>
+        if (!editingUser) return;
 
+        const username = editForm.username.trim();
+        const email = editForm.email.trim().toLowerCase();
 
-            {/* =========================
-                SKELETON LOADING
-            ========================= */}
+        if (!username || !email) {
+            setErrorMessage("Username and email are required.");
+            return;
+        }
 
-            {Array.from({ length: 5 }).map(
-                (_, index) => (
+        try {
+            setSavingEdit(true);
+            setErrorMessage("");
 
+            const response = await axios.put(
+                `${API_URL}/api/admin/users/${editingUser.id}`,
+                {
+                    username,
+                    email,
+                },
+                {
+                    headers: getHeaders(),
+                }
+            );
+
+            if (response.data.success) {
+                setEditingUser(null);
+
+                setEditForm({
+                    username: "",
+                    email: "",
+                });
+
+                await fetchUsers();
+                await onUsersChanged();
+
+                alert("User details updated successfully.");
+            }
+
+        } catch (error) {
+            console.error("Failed to update user:", error);
+
+            setErrorMessage(
+                error.response?.data?.message ||
+                "Failed to update user details."
+            );
+
+        } finally {
+            setSavingEdit(false);
+        }
+    };
+
+    // ========================================
+    // LOADING STATE
+    // ========================================
+
+    if (loading) {
+        return (
+            <div className="tx-table">
+
+                <div className="tx-table-head users-head">
+                    <span>User</span>
+                    <span>Balance</span>
+                    <span>Total Deposit</span>
+                    <span>Status</span>
+                    <span>Joined</span>
+                    <span>Actions</span>
+                </div>
+
+                {Array.from({ length: 5 }).map((_, index) => (
                     <div
                         className="tx-row users-row users-skeleton"
                         key={index}
                     >
-
-                        {/* =====================
-                            USER
-                        ===================== */}
-
                         <div className="tx-info">
-
                             <div className="user-details">
-
                                 <div className="users-skeleton-item users-skeleton-title" />
-
                                 <div className="users-skeleton-item users-skeleton-text" />
-
                             </div>
-
                         </div>
-
-
-                        {/* =====================
-                            BALANCE
-                        ===================== */}
 
                         <div className="user-balance">
-
                             <div className="users-skeleton-item users-skeleton-balance" />
-
                         </div>
-
-
-                        {/* =====================
-                            TOTAL DEPOSIT
-                        ===================== */}
 
                         <div className="user-deposit">
-
                             <div className="users-skeleton-item users-skeleton-deposit" />
-
                         </div>
-
-
-                        {/* =====================
-                            STATUS
-                        ===================== */}
 
                         <div className="tx-status-wrapper">
-
                             <div className="users-skeleton-item users-skeleton-status" />
-
                         </div>
-
-
-                        {/* =====================
-                            JOINED
-                        ===================== */}
 
                         <div className="tx-date">
-
                             <div className="users-skeleton-item users-skeleton-date" />
-
                         </div>
-
-
-                        {/* =====================
-                            ACTIONS
-                        ===================== */}
 
                         <div className="user-actions">
-
                             <div className="users-skeleton-item users-skeleton-action" />
-
                             <div className="users-skeleton-item users-skeleton-action" />
-
                             <div className="users-skeleton-item users-skeleton-action" />
-
                         </div>
-
                     </div>
+                ))}
+            </div>
+        );
+    }
 
-                )
-            )}
-
-        </div>
-
-    );
-
-}
-
-    /*
-    ========================================
-    EMPTY STATE
-    ========================================
-    */
+    // ========================================
+    // EMPTY STATE
+    // ========================================
 
     if (!users.length) {
-
         return (
             <div className="tx-table">
 
                 <div className="users-empty">
-
-                    <p>
-                        No users found.
-                    </p>
-
+                    <p>No users found.</p>
                 </div>
 
-
                 <div className="users-pagination">
-
                     <p className="pagination-text">
                         Showing 0 of 0 users
                     </p>
-
                 </div>
 
+                {editingUser && renderEditModal()}
             </div>
         );
-
     }
 
+    // ========================================
+    // EDIT MODAL
+    // ========================================
 
-    /*
-    ========================================
-    MAIN TABLE
-    ========================================
-    */
+    const renderEditModal = () => (
+        <div
+            className="user-modal-overlay"
+            onMouseDown={(e) => {
+                if (e.target === e.currentTarget) {
+                    closeEditModal();
+                }
+            }}
+        >
+            <div className="user-edit-modal">
+
+                <div className="user-modal-header">
+                    <div>
+                        <h3>Edit User</h3>
+                        <p>Update this user's account details.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="user-modal-close"
+                        onClick={closeEditModal}
+                        disabled={savingEdit}
+                        aria-label="Close edit modal"
+                    >
+                        <FiX />
+                    </button>
+                </div>
+
+                <form onSubmit={handleSaveEdit}>
+
+                    <div className="user-edit-field">
+                        <label htmlFor="edit-username">
+                            Username
+                        </label>
+
+                        <input
+                            id="edit-username"
+                            type="text"
+                            name="username"
+                            value={editForm.username}
+                            onChange={handleEditChange}
+                            placeholder="Enter username"
+                            required
+                        />
+                    </div>
+
+                    <div className="user-edit-field">
+                        <label htmlFor="edit-email">
+                            Email Address
+                        </label>
+
+                        <input
+                            id="edit-email"
+                            type="email"
+                            name="email"
+                            value={editForm.email}
+                            onChange={handleEditChange}
+                            placeholder="Enter email address"
+                            required
+                        />
+                    </div>
+
+                    {errorMessage && (
+                        <p className="user-edit-error">
+                            {errorMessage}
+                        </p>
+                    )}
+
+                    <div className="user-modal-actions">
+
+                        <button
+                            type="button"
+                            className="user-cancel-btn"
+                            onClick={closeEditModal}
+                            disabled={savingEdit}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="submit"
+                            className="user-save-btn"
+                            disabled={savingEdit}
+                        >
+                            {savingEdit ? "Saving..." : "Save Changes"}
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    );
+
+    // ========================================
+    // MAIN TABLE
+    // ========================================
 
     return (
+        <>
+            <div className="tx-table">
 
-        <div className="tx-table">
+                <div className="tx-table-head users-head">
+                    <span>User</span>
+                    <span>Balance</span>
+                    <span>Total Deposit</span>
+                    <span>Status</span>
+                    <span>Joined</span>
+                    <span>Actions</span>
+                </div>
 
-            {/* =========================
-                TABLE HEADER
-            ========================= */}
-
-            <div className="tx-table-head users-head">
-
-                <span>
-                    User
-                </span>
-
-                <span>
-                    Balance
-                </span>
-
-                <span>
-                    Total Deposit
-                </span>
-
-                <span>
-                    Status
-                </span>
-
-                <span>
-                    Joined
-                </span>
-
-                <span>
-                    Actions
-                </span>
-
-            </div>
-
-
-            {/* =========================
-                USERS
-            ========================= */}
-
-            {users.map(
-                (user) => {
-
-                    const isBanned =
-                        user.banned === true;
-
-                    const isLoading =
-                        actionLoading ===
-                        user.id;
+                {users.map((user) => {
+                    const isBanned = user.banned === true;
+                    const isLoading = actionLoading === user.id;
 
                     return (
-
                         <div
                             className="tx-row users-row"
                             key={user.id}
                         >
 
-                            {/* =====================
-                                USER
-                            ===================== */}
-
                             <div className="tx-info">
-
                                 <div className="user-details">
-
                                     <h4>
-                                        {
-                                            user.username ||
-                                            "Unknown User"
-                                        }
+                                        {user.username || "Unknown User"}
                                     </h4>
 
                                     <p className="user-email">
-                                        {
-                                            user.email ||
-                                            "-"
-                                        }
+                                        {user.email || "-"}
                                     </p>
-
                                 </div>
-
                             </div>
-
-
-                            {/* =====================
-                                BALANCE
-                            ===================== */}
 
                             <div className="user-balance">
-
-                                {
-                                    formatCurrency(
-                                        user.balance
-                                    )
-                                }
-
+                                {formatCurrency(user.balance)}
                             </div>
-
-
-                            {/* =====================
-                                TOTAL DEPOSIT
-                            ===================== */}
 
                             <div className="user-deposit">
-
-                                {
-                                    formatCurrency(
-                                        user.totalDeposit
-                                    )
-                                }
-
+                                {formatCurrency(user.totalDeposit)}
                             </div>
-
-
-                            {/* =====================
-                                STATUS
-                            ===================== */}
 
                             <div className="tx-status-wrapper">
-
                                 <span
                                     className={`tx-status ${
-                                        isBanned
-                                            ? "banned"
-                                            : "active"
+                                        isBanned ? "banned" : "active"
                                     }`}
                                 >
-
-                                    {
-                                        isBanned
-                                            ? "Banned"
-                                            : "Active"
-                                    }
-
+                                    {isBanned ? "Banned" : "Active"}
                                 </span>
-
                             </div>
-
-
-                            {/* =====================
-                                JOINED
-                            ===================== */}
 
                             <div className="tx-date">
-
-                                <span>
-                                    {
-                                        formatDate(
-                                            user.joined
-                                        )
-                                    }
-                                </span>
-
+                                <span>{formatDate(user.joined)}</span>
                             </div>
 
-
-                            {/* =====================
-                                ACTIONS
-                            ===================== */}
-
                             <div className="user-actions">
-
-                                {/* EDIT */}
 
                                 <button
                                     type="button"
                                     className="user-edit-btn"
                                     title="Edit user"
-                                    disabled={
-                                        isLoading
-                                    }
-                                    onClick={() =>
-                                        handleEdit(
-                                            user
-                                        )
-                                    }
+                                    disabled={isLoading}
+                                    onClick={() => handleEdit(user)}
                                 >
-
                                     <FiEdit2 />
-
-                                    <span>
-                                        Edit
-                                    </span>
-
+                                    <span>Edit</span>
                                 </button>
-
-
-                                {/* BAN / UNBAN */}
 
                                 <button
                                     type="button"
@@ -819,188 +1621,99 @@ if (loading) {
                                             ? "user-unban-btn"
                                             : "user-ban-btn"
                                     }
-                                    title={
-                                        isBanned
-                                            ? "Unban user"
-                                            : "Ban user"
-                                    }
-                                    disabled={
-                                        isLoading
-                                    }
-                                    onClick={() =>
-                                        handleToggleBan(
-                                            user
-                                        )
-                                    }
+                                    title={isBanned ? "Unban user" : "Ban user"}
+                                    disabled={isLoading}
+                                    onClick={() => handleToggleBan(user)}
                                 >
-
-                                    {
-                                        isBanned ? (
-                                            <FiUserCheck />
-                                        ) : (
-                                            <FiUserX />
-                                        )
-                                    }
+                                    {isBanned ? (
+                                        <FiUserCheck />
+                                    ) : (
+                                        <FiUserX />
+                                    )}
 
                                     <span>
-
-                                        {
-                                            isLoading
-                                                ? "..."
-                                                : isBanned
-                                                ? "Unban"
-                                                : "Ban"
-                                        }
-
+                                        {isLoading
+                                            ? "..."
+                                            : isBanned
+                                            ? "Unban"
+                                            : "Ban"}
                                     </span>
-
                                 </button>
-
-
-                                {/* DELETE */}
 
                                 <button
                                     type="button"
                                     className="user-delete-btn"
                                     title="Delete user"
-                                    disabled={
-                                        isLoading
-                                    }
-                                    onClick={() =>
-                                        handleDelete(
-                                            user
-                                        )
-                                    }
+                                    disabled={isLoading}
+                                    onClick={() => handleDelete(user)}
                                 >
-
                                     <FiTrash2 />
-
-                                    <span>
-                                        Delete
-                                    </span>
-
+                                    <span>Delete</span>
                                 </button>
 
                             </div>
-
                         </div>
-
                     );
+                })}
 
-                }
-            )}
+                {/* ========================================
+                    PAGINATION
+                ======================================== */}
 
+                <div className="users-pagination">
 
-            {/* =========================
-                PAGINATION
-            ========================= */}
-
-            <div className="users-pagination">
-
-                <p className="pagination-text">
-
-                    Showing{" "}
-
-                    {
-                        totalUsers === 0
-                            ? 0
-                            : (
-                                (
-                                    currentPage -
-                                    1
-                                ) *
-                                ITEMS_PER_PAGE
-                            ) + 1
-                    }
-
-                    {" "}to{" "}
-
-                    {
-                        Math.min(
-                            currentPage *
-                                ITEMS_PER_PAGE,
+                    <p className="pagination-text">
+                        Showing{" "}
+                        {(currentPage - 1) * ITEMS_PER_PAGE + 1}
+                        {" "}to{" "}
+                        {Math.min(
+                            currentPage * ITEMS_PER_PAGE,
                             totalUsers
-                        )
-                    }
+                        )}
+                        {" "}of{" "}
+                        {totalUsers}
+                        {" "}users
+                    </p>
 
-                    {" "}of{" "}
+                    <div className="tx-pages">
 
-                    {totalUsers}
+                        <button
+                            type="button"
+                            className="prev-btn"
+                            disabled={currentPage <= 1}
+                            onClick={() =>
+                                setCurrentPage((prev) =>
+                                    Math.max(prev - 1, 1)
+                                )
+                            }
+                        >
+                            <FiChevronLeft />
+                        </button>
 
-                    {" "}users
+                        <button type="button" className="active">
+                            {currentPage}
+                        </button>
 
-                </p>
+                        <button
+                            type="button"
+                            className="next-btn"
+                            disabled={currentPage >= totalPages}
+                            onClick={() =>
+                                setCurrentPage((prev) =>
+                                    Math.min(prev + 1, totalPages)
+                                )
+                            }
+                        >
+                            <FiChevronRight />
+                        </button>
 
-
-                <div className="tx-pages">
-
-                    {/* PREVIOUS */}
-
-                    <button
-                        type="button"
-                        className="prev-btn"
-                        disabled={
-                            currentPage <=
-                            1
-                        }
-                        onClick={() =>
-                            setCurrentPage(
-                                (prev) =>
-                                    Math.max(
-                                        prev - 1,
-                                        1
-                                    )
-                            )
-                        }
-                    >
-
-                        <FiChevronLeft />
-
-                    </button>
-
-
-                    {/* CURRENT PAGE */}
-
-                    <button
-                        type="button"
-                        className="active"
-                    >
-                        {currentPage}
-                    </button>
-
-
-                    {/* NEXT */}
-
-                    <button
-                        type="button"
-                        className="next-btn"
-                        disabled={
-                            currentPage >=
-                            totalPages
-                        }
-                        onClick={() =>
-                            setCurrentPage(
-                                (prev) =>
-                                    Math.min(
-                                        prev + 1,
-                                        totalPages
-                                    )
-                            )
-                        }
-                    >
-
-                        <FiChevronRight />
-
-                    </button>
-
+                    </div>
                 </div>
-
             </div>
 
-        </div>
-
+            {editingUser && renderEditModal()}
+        </>
     );
-
 };
 
 export default UsersTable;
