@@ -169,7 +169,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
 
                             <p>
                                 {admin.email ||
-                                    "admin@numioverify.store"}
+                                    "admin@phlogs.store"}
                             </p>
                         </div>
 
