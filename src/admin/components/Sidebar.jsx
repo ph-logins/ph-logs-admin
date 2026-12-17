@@ -123,7 +123,20 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                         <FaExchangeAlt />
                         Transactions
                     </NavLink>
-
+                    
+ <NavLink
+                        to="/orders"
+                        className={({ isActive }) =>
+                            isActive
+                                ? "menu-item active"
+                                : "menu-item"
+                        }
+                        onClick={closeSidebar}
+                    >
+                        <FaMobileAlt />
+                        Upload Gifts
+                    </NavLink>
+                    
                     <NavLink
                         to="/pricing"
                         className={({ isActive }) =>
